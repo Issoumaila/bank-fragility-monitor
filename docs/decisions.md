@@ -16,3 +16,36 @@
   code, not data: the README documents how to rebuild `data/` from the source.
 - **Alternative rejected:** committing the files, or Git LFS. Both bloat the repository and
   add nothing, since the source is public. Later, the raw zone moves to S3.
+
+
+## Data notes (Call Reports)
+
+Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file per schedule).
+
+1. **IDRSSD:** the permanent identifier assigned by the Federal Reserve to each institution.
+   It is the join key across schedules, quarters and other sources (FDIC, NIC). Names are not
+   used as keys: they change with mergers and rebranding, and are not unique.
+2. **Second row of each file:** a plain-English description of each column
+   (e.g. `TOTAL ASSETS`), not a bank. It must be dropped on load, or it becomes a fake
+   bank with text values. Descriptions are truncated and abbreviated, so every code is
+   confirmed in the MDRM dictionary, not by keyword search.
+3. **RCFD vs RCON:** `RCFD` = consolidated bank (domestic and foreign offices), reported by
+   FFIEC 031 filers; `RCON` = domestic offices, reported by FFIEC 041/051 filers. Each bank
+   fills one or the other for a given item: at 2022-12-31, 83 banks report total assets in
+   `RCFD2170` and 4,673 in `RCON2170` (4,756 in total). SVB filed form 031, so its total
+   assets are in `RCFD2170`. The loader takes `RCFD`, and falls back to `RCON` when empty.
+4. **"(1 of 2)" files:** some schedules have too many columns for a single file and are split
+   into parts (RCB, RCO, RCRII in 4 parts...). All parts share `IDRSSD` and are joined on it.
+5. **Units:** amounts are in thousands of U.S. dollars; counts (e.g. number of accounts) are
+   in units. Mixing them is the main trap, e.g. the USD 250,000 insurance limit is `250`.
+6. **Total assets and uninsured deposits:** total assets = `RCFD2170` / `RCON2170`.
+   Estimated uninsured deposits = `RCON5597` (Schedule RC-O), reported only by banks with
+   USD 1 billion or more in assets: 923 of 4,756 banks at 2022-12-31. For the others,
+   `uninsured_deposits_proxy = RCONF051 - 250 * RCONF052` (amount minus the insured
+   USD 250,000 per account above the limit); it overstates uninsured deposits, since some
+   accounts are insured beyond USD 250,000 (joint and retirement accounts).
+7. **SVB in Q1 2023:** SVB (IDRSSD 802866) is in the 2022-12-31 panel of reporters, with its
+   report filed on 2023-02-16, but absent at 2023-03-31: it failed on 2023-03-10 and never
+   filed. A failed bank disappears from the data, so failures must come from the FDIC
+   failed-bank list and count as positive cases in the model. The filing date also shows
+   that its Q4 2022 figures were public before the failure.
