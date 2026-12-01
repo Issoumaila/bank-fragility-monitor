@@ -1,0 +1,28 @@
+# 1. L'outil qui construit le paquet : setuptools, le standard.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# 2. La carte d'identité du projet
+[project]
+name = "bank-fragility-monitor"
+version = "0.1.0"
+description = "Liquidity, interest-rate and market risk across U.S. banks, on public data"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.1","pyarrow>=15","duckdb>=1.0",]
+
+# 3. Les outils de développement :  utiles pour moi, pas pour qu'elqu'un qui utilise le projet.
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+# 4. Où se trouve mon code : dans le dossier src.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# 5. Réglages de pytest (où sont les tests) et de ruff (longueur maximale d'une ligne).
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

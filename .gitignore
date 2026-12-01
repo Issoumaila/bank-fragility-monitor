@@ -1,0 +1,20 @@
+# Environnement virtuel : il se recrée avec pip install, inutile de le versionner
+.venv/
+
+# Fichiers générés automatiquement par Python, pip, pytest et ruff
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Réglages personnels de PyCharm
+.idea/
+
+# Secrets (clés API, mots de passe)
+.env
+
+# Données : jamais dans Git, on garde seulement le dossier vide data/raw/
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
