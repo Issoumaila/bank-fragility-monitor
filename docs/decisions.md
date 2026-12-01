@@ -49,3 +49,8 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
    filed. A failed bank disappears from the data, so failures must come from the FDIC
    failed-bank list and count as positive cases in the model. The filing date also shows
    that its Q4 2022 figures were public before the failure.
+
+## 3. Duplicates fail loudly
+
+1. **Duplication:**A duplicate means I don't know which value is right. Silently keeping the first row would bury a data-quality issue in every downstream metric, so the loader fails loudly; once I know the cause, the resolution becomes an explicit, documented rule. Same principle as in audit: anomalies are escalated, not quietly fixed.
+
