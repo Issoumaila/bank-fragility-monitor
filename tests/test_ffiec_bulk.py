@@ -1,6 +1,8 @@
+from datetime import date
+
 import pytest
 
-from bfm.ingestion.ffiec_bulk import read_schedule
+from bfm.ingestion.ffiec_bulk import parse_member_name, read_schedule
 
 
 def write(tmp_path, text):
@@ -33,3 +35,16 @@ def test_rejects_duplicate_banks(tmp_path):
     path = write(tmp_path, '"IDRSSD"\tRCON2170\n\tTA\n37\t100\n37\t200\n')
     with pytest.raises(ValueError, match="duplicate"):
         read_schedule(path)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("FFIEC CDR Call Schedule RC 12312022.txt", ("RC", date(2022, 12, 31))),
+        ("FFIEC CDR Call Schedule RCB 12312022(1 of 2).txt", ("RCB", date(2022, 12, 31))),
+        ("FFIEC CDR Call Bulk POR 03312001.txt", ("POR", date(2001, 3, 31))),
+        ("Readme.txt", None),
+    ],
+)
+def test_parse_member_name(name, expected):
+    assert parse_member_name(name) == expected
