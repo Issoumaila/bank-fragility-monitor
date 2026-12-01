@@ -1,8 +1,9 @@
 from datetime import date
 
+import pandas as pd
 import pytest
 
-from bfm.ingestion.ffiec_bulk import parse_member_name, read_schedule
+from bfm.ingestion.ffiec_bulk import merge_parts, parse_member_name, read_schedule
 
 
 def write(tmp_path, text):
@@ -48,3 +49,16 @@ def test_rejects_duplicate_banks(tmp_path):
 )
 def test_parse_member_name(name, expected):
     assert parse_member_name(name) == expected
+
+
+def test_merge_parts_joins_on_idrssd():
+    part1 = pd.DataFrame({"idrssd": ["37", "242"], "RCFD1754": ["300", None]})
+    part2 = pd.DataFrame({"idrssd": ["242", "37"], "RCFD1771": ["9", "250"]})
+    merged = merge_parts([part1, part2]).set_index("idrssd")
+    assert list(merged.columns) == ["RCFD1754", "RCFD1771"]
+    assert merged.loc["37", "RCFD1771"] == "250"
+
+
+def test_merge_parts_single_part_unchanged():
+    part = pd.DataFrame({"idrssd": ["37"], "RCON2170": ["100"]})
+    assert merge_parts([part]).equals(part)

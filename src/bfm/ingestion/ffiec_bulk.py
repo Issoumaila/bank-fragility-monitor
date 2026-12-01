@@ -30,3 +30,10 @@ def read_schedule(path: str | Path) -> pd.DataFrame:
     if df["idrssd"].duplicated().any():
         raise ValueError("duplicate IDRSSD in schedule file")
     return df.reset_index(drop=True)
+
+def merge_parts(parts: list[pd.DataFrame]) -> pd.DataFrame:
+    """Join the parts of a split schedule ("1 of 2", "2 of 2"...) on idrssd."""
+    merged = parts[0]
+    for part in parts[1:]:
+        merged = merged.merge(part, on="idrssd", how="outer", validate="one_to_one")
+    return merged
