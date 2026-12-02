@@ -54,3 +54,8 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
 
 1. **Duplication:**A duplicate means I don't know which value is right. Silently keeping the first row would bury a data-quality issue in every downstream metric, so the loader fails loudly; once I know the cause, the resolution becomes an explicit, documented rule. Same principle as in audit: anomalies are escalated, not quietly fixed.
 
+## 4. Excluded Schedule NARR
+
+- **Excluded schedule:** NARR (free-text narrative) is explicitly excluded: tabs inside the
+  text break the tab-delimited format, and no module uses it. Any other unreadable file
+  still fails, with its name in the error.
