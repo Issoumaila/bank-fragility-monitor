@@ -12,6 +12,11 @@ MEMBER_RE = re.compile(
     r"FFIEC CDR Call (?:Schedule (?P<schedule>\w+)|Bulk (?P<bulk>POR)) (?P<date>\d{8})"
 )
 
+# Schedules with free-text fields: tabs typed inside the text break the tab-delimited layout.
+# Full scan of 2001-2026 (103 quarters): NARR fails, plus RIE (2004-06-30, 2010-06-30,
+# 2013-12-31) and RCG (2006-12-31). No module uses them, so they are excluded whole.
+EXCLUDED_SCHEDULES = {"NARR", "RCG", "RIE"}
+
 
 def parse_member_name(name: str) -> tuple[str, date] | None:
     """Return (schedule, report date) from a bulk file name, or None if it is not a data file."""
@@ -24,6 +29,7 @@ def parse_member_name(name: str) -> tuple[str, date] | None:
 
 
 def read_schedule(path: str | Path) -> pd.DataFrame:
+    """Read one schedule file: drop the description row and the empty trailing column."""
     df = pd.read_csv(path, sep="\t", dtype=str, encoding="cp1252")
     df.columns = df.columns.str.strip('"')
     df = df.rename(columns={"IDRSSD": "idrssd"})
@@ -33,14 +39,14 @@ def read_schedule(path: str | Path) -> pd.DataFrame:
         raise ValueError("duplicate IDRSSD in schedule file")
     return df.reset_index(drop=True)
 
+
 def merge_parts(parts: list[pd.DataFrame]) -> pd.DataFrame:
     """Join the parts of a split schedule ("1 of 2", "2 of 2"...) on idrssd."""
     merged = parts[0]
     for part in parts[1:]:
         merged = merged.merge(part, on="idrssd", how="outer", validate="one_to_one")
     return merged
-# Free-text schedules: tabs inside the text break the tab-delimited layout; no module uses them.
-EXCLUDED_SCHEDULES = {"NARR"}
+
 
 def load_quarter(zip_path: str | Path, out_dir: str | Path) -> list[Path]:
     """Write each schedule of a quarterly bulk zip to out_dir/report_date=YYYY-MM-DD/<SCHEDULE>.parquet."""
@@ -75,6 +81,7 @@ def load_quarter(zip_path: str | Path, out_dir: str | Path) -> list[Path]:
         df.to_parquet(path, index=False)
         written.append(path)
     return sorted(written)
+
 
 def quarter_ends(start: date, end: date) -> list[date]:
     """All calendar quarter-end dates from start to end, inclusive."""

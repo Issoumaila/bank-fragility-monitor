@@ -54,8 +54,11 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
 
 1. **Duplication:**A duplicate means I don't know which value is right. Silently keeping the first row would bury a data-quality issue in every downstream metric, so the loader fails loudly; once I know the cause, the resolution becomes an explicit, documented rule. Same principle as in audit: anomalies are escalated, not quietly fixed.
 
-## 4. Excluded Schedule NARR
+## 4. Excluded Schedule
 
-- **Excluded schedule:** NARR (free-text narrative) is explicitly excluded: tabs inside the
-  text break the tab-delimited format, and no module uses it. Any other unreadable file
-  still fails, with its name in the error.
+- **Excluded schedules:** NARR, RIE and RCG contain free-text fields; tabs typed inside the
+  text break the tab-delimited format. A full scan of 103 quarters (2001-2026) found 4
+  unreadable files: RIE (2004-06-30, 2010-06-30, 2013-12-31) and RCG (2006-12-31). No module
+  uses these schedules, so they are excluded whole. Trade-off: all quarters of RIE and RCG
+  are dropped for 4 bad files; if a module ever needs them, unreadable rows must be repaired
+  one by one instead. Any other unreadable file still fails, with its name in the error.

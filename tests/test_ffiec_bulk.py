@@ -105,7 +105,10 @@ def test_load_quarter_merges_split_schedules(tmp_path):
 
 
 def test_load_quarter_rejects_mixed_dates(tmp_path):
-    files = {**BULK_FILES, "FFIEC CDR Call Schedule RCA 03312023.txt": "IDRSSD\tRCON0071\n\tX\n37\t1\n"}
+    files = {
+        **BULK_FILES,
+        "FFIEC CDR Call Schedule RCA 03312023.txt": "IDRSSD\tRCON0071\n\tX\n37\t1\n",
+    }
     with pytest.raises(ValueError, match="one report date"):
         load_quarter(make_zip(tmp_path, files), tmp_path / "out")
 
