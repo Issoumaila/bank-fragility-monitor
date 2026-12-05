@@ -75,3 +75,51 @@ def load_quarter(zip_path: str | Path, out_dir: str | Path) -> list[Path]:
         df.to_parquet(path, index=False)
         written.append(path)
     return sorted(written)
+
+def quarter_ends(start: date, end: date) -> list[date]:
+    """All calendar quarter-end dates from start to end, inclusive."""
+    dates = []
+    year, month = start.year, start.month
+    while (year, month) <= (end.year, end.month):
+        last_day = 31 if month in (3, 12) else 30
+        dates.append(date(year, month, last_day))
+        month += 3
+        if month > 12:
+            month, year = month - 12, year + 1
+    return dates
+
+
+def load_all(raw_dir: str | Path, out_dir: str | Path) -> pd.DataFrame:
+    """Load every quarterly zip of raw_dir, write a manifest, and fail if a quarter is missing."""
+    rows = []
+    for zip_path in sorted(Path(raw_dir).glob("*.zip")):
+        written = load_quarter(zip_path, out_dir)
+        quarter_dir = written[0].parent
+        por = pd.read_parquet(quarter_dir / "POR.parquet")
+        rows.append(
+            {
+                "report_date": quarter_dir.name.removeprefix("report_date="),
+                "zip": zip_path.name,
+                "n_schedules": len(written),
+                "n_banks": len(por),
+            }
+        )
+    manifest = pd.DataFrame(rows).sort_values("report_date").reset_index(drop=True)
+    manifest.to_csv(Path(out_dir) / "manifest.csv", index=False)
+
+    first = date.fromisoformat(manifest["report_date"].iloc[0])
+    last = date.fromisoformat(manifest["report_date"].iloc[-1])
+    expected = {d.isoformat() for d in quarter_ends(first, last)}
+    missing = sorted(expected - set(manifest["report_date"]))
+    if missing:
+        raise ValueError(f"missing quarters: {missing}")
+    return manifest
+
+
+def main() -> None:
+    manifest = load_all("data/raw", "data/raw_parquet")
+    print(manifest.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

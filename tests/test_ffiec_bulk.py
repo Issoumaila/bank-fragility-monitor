@@ -4,7 +4,14 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from bfm.ingestion.ffiec_bulk import load_quarter, merge_parts, parse_member_name, read_schedule
+from bfm.ingestion.ffiec_bulk import (
+    load_all,
+    load_quarter,
+    merge_parts,
+    parse_member_name,
+    quarter_ends,
+    read_schedule,
+)
 
 
 def write(tmp_path, text):
@@ -115,3 +122,45 @@ def test_load_quarter_error_names_the_file(tmp_path):
     files = {**BULK_FILES, "FFIEC CDR Call Schedule RCA 12312022.txt": broken}
     with pytest.raises(ValueError, match="RCA 12312022"):
         load_quarter(make_zip(tmp_path, files), tmp_path / "out")
+
+
+def test_quarter_ends_crosses_year():
+    assert quarter_ends(date(2022, 9, 30), date(2023, 3, 31)) == [
+        date(2022, 9, 30),
+        date(2022, 12, 31),
+        date(2023, 3, 31),
+    ]
+
+
+def quarter_files(mmddyyyy):
+    """Un trimestre minimal : la liste des banques et un schedule."""
+    return {
+        f"FFIEC CDR Call Bulk POR {mmddyyyy}.txt": "IDRSSD\tFinancial Institution Name\n37\tA\n242\tB\n",
+        f"FFIEC CDR Call Schedule RC {mmddyyyy}.txt": "IDRSSD\tRCON2170\n\tTA\n37\t100\n242\t200\n",
+    }
+
+
+def write_zip(path, files):
+    with zipfile.ZipFile(path, "w") as zf:
+        for name, text in files.items():
+            zf.writestr(name, text)
+
+
+def test_load_all_writes_manifest(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for d in ["09302022", "12312022"]:
+        write_zip(raw / f"q{d}.zip", quarter_files(d))
+    manifest = load_all(raw, tmp_path / "out")
+    assert manifest["report_date"].tolist() == ["2022-09-30", "2022-12-31"]
+    assert manifest["n_banks"].tolist() == [2, 2]
+    assert (tmp_path / "out" / "manifest.csv").exists()
+
+
+def test_load_all_detects_missing_quarter(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for d in ["09302022", "03312023"]:  # le 31/12/2022 manque volontairement
+        write_zip(raw / f"q{d}.zip", quarter_files(d))
+    with pytest.raises(ValueError, match="2022-12-31"):
+        load_all(raw, tmp_path / "out")
