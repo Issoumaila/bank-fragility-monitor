@@ -62,3 +62,10 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
   uses these schedules, so they are excluded whole. Trade-off: all quarters of RIE and RCG
   are dropped for 4 bad files; if a module ever needs them, unreadable rows must be repaired
   one by one instead. Any other unreadable file still fails, with its name in the error.
+
+## 5. Document filer count and 2012 thrift break
+- **Number of filers:** 8,857 banks (2001-Q1) to 4,267 (2026-Q3), about -52%.
+- **Break in 2012-Q1:** +588 filers (6,789 to 7,377), most likely savings associations moving
+  from the Thrift Financial Report to the Call Report after the OTS was abolished (to confirm
+  in the FFIEC instructions). Filer counts are not comparable across this break, and these
+  institutions have no Call Report history before 2012.
