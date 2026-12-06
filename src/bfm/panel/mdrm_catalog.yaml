@@ -2,75 +2,85 @@
 # candidates: codes in priority order. RCFD/RCFA = consolidated (FFIEC 031 filers);
 #   RCON/RCOA = domestic offices (041/051 filers). "first" takes the first non-null candidate.
 # combine: "first" (default) or "sum" (items to add up).
-# verified: true only once the coverage audit shows the item is populated.
+# verified: true only once the coverage audit shows the item is populated (audit of 2026-12-06,
+#   2001-Q1 to 2026-Q3).
 
 variables:
   total_assets:
     candidates: [RCFD2170, RCON2170]
     modules: [liquidity, alm, ml]
-    verified: false
+    verified: true
   total_deposits_domestic:
     candidates: [RCON2200]
     modules: [liquidity, alm, ml]
-    verified: false
+    verified: true
   uninsured_deposits_est:
     candidates: [RCON5597]
     modules: [liquidity, ml]
-    note: RC-O Memo 2, reported by banks with USD 1 billion or more in assets only.
-    verified: false
+    note: >-
+      RC-O Memo 2, reported by banks with USD 1 billion or more in assets only
+      (about 22% of filers in recent quarters).
+    verified: true
   deposits_over_250k_amount:
     candidates: [RCONF051]
     modules: [liquidity, ml]
-    note: Input of the uninsured deposits proxy for smaller banks.
+    note: >-
+      Input of the uninsured deposits proxy for smaller banks. Threshold was USD 100,000
+      (non-retirement accounts) until about 2009-2010, then USD 250,000. Exact switch
+      quarter to confirm before using the proxy on early years.
     verified: false
   deposits_over_250k_count:
     candidates: [RCONF052]
     modules: [liquidity, ml]
-    note: Number of accounts, not thousands of USD.
+    note: >-
+      Number of accounts, not thousands of USD. Same threshold change as
+      deposits_over_250k_amount.
     verified: false
   brokered_deposits:
     candidates: [RCON2365]
     modules: [liquidity, ml]
-    verified: false
+    verified: true
   total_equity:
     candidates: [RCFD3210, RCON3210]
     modules: [alm]
-    verified: false
+    verified: true
   cet1_capital:
     candidates: [RCFAP859, RCOAP859]
     modules: [alm, ml]
-    note: Basel III item; earlier quarters need tier 1 capital instead.
-    verified: false
+    note: Reported from 2014-Q1 (coverage audit); earlier quarters need tier 1 capital instead.
+    verified: true
   htm_amortized_cost:
     candidates: [RCFD1754, RCON1754]
     modules: [alm]
-    verified: false
+    verified: true
   htm_fair_value:
     candidates: [RCFD1771, RCON1771]
     modules: [alm]
-    verified: false
+    verified: true
   afs_amortized_cost:
     candidates: [RCFD1772, RCON1772]
     modules: [alm]
-    verified: false
+    verified: true
   afs_fair_value:
     candidates: [RCFD1773, RCON1773]
     modules: [alm]
-    verified: false
+    verified: true
   cash_noninterest_bearing:
     candidates: [RCFD0081, RCON0081]
     modules: [liquidity]
-    verified: false
+    verified: true
   cash_interest_bearing:
     candidates: [RCFD0071, RCON0071]
     modules: [liquidity]
-    verified: false
+    verified: true
   loans_and_leases:
     candidates: [RCFD2122, RCON2122]
     modules: [ml]
-    verified: false
+    note: 81 banks report RCFD and RCON at 2026-Q3; RCFD first keeps the consolidated figure.
+    verified: true
   cre_nonfarm_nonresidential:
     candidates: [RCONF160, RCONF161]
     combine: sum
     modules: [ml]
-    verified: false
+    note: Reported from 2007-Q1 (split into two codes that year).
+    verified: true

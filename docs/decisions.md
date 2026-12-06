@@ -69,3 +69,18 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
   from the Thrift Financial Report to the Call Report after the OTS was abolished (to confirm
   in the FFIEC instructions). Filer counts are not comparable across this break, and these
   institutions have no Call Report history before 2012.
+
+## 4. Coverage audit (2001-Q1 to 2026-Q3)
+
+- **Reconciliation:** the panel has 675,265 bank-quarters, exactly the sum of filers in the
+  load manifest.
+- **Verdicts:** 14 of 16 variables reported by at least 95% of banks (GO). Uninsured deposits
+  (RCON5597): about 22% of banks, those with USD 1 billion or more in assets (CHECK). CET1
+  from 2014-Q1 only; CRE nonfarm nonresidential from 2007-Q1.
+- **RCFD before RCON:** at 2026-Q3, 81 banks report loans both ways (consolidated and domestic
+  offices), 54-55 report HTM / AFS totals both ways. Taking RCON first would understate the
+  largest banks silently. One bank (IDRSSD 6057323) fills both total-assets codes, with equal
+  values.
+- **Definition change:** RC-O deposit-size items (F049-F052) used a USD 100,000 threshold for
+  non-retirement accounts until about 2009-2010, then USD 250,000. Good coverage does not mean
+  a stable definition: the uninsured-deposit proxy must use the threshold in force each quarter.
