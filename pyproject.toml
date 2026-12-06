@@ -10,7 +10,7 @@ version = "0.1.0"
 description = "Liquidity, interest-rate and market risk across U.S. banks, on public data"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.1","pyarrow>=15","duckdb>=1.0",]
+dependencies = ["pandas>=2.1", "pyarrow>=15", "duckdb>=1.0", "pyyaml>=6"]
 
 # 3. Les outils de développement :  utiles pour moi, pas pour qu'elqu'un qui utilise le projet.
 [project.optional-dependencies]
@@ -23,6 +23,12 @@ where = ["src"]
 # 5. Réglages de pytest (où sont les tests) et de ruff (longueur maximale d'une ligne).
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+
+# 6. Fichiers non-Python à inclure dans le paquet (le catalogue YAML).
+[tool.setuptools.package-data]
+bfm = ["**/*.yaml"]
+
 
 [tool.ruff]
 line-length = 100

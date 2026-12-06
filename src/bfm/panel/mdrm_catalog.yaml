@@ -1,0 +1,76 @@
+# MDRM items used by the v1 modules.
+# candidates: codes in priority order. RCFD/RCFA = consolidated (FFIEC 031 filers);
+#   RCON/RCOA = domestic offices (041/051 filers). "first" takes the first non-null candidate.
+# combine: "first" (default) or "sum" (items to add up).
+# verified: true only once the coverage audit shows the item is populated.
+
+variables:
+  total_assets:
+    candidates: [RCFD2170, RCON2170]
+    modules: [liquidity, alm, ml]
+    verified: false
+  total_deposits_domestic:
+    candidates: [RCON2200]
+    modules: [liquidity, alm, ml]
+    verified: false
+  uninsured_deposits_est:
+    candidates: [RCON5597]
+    modules: [liquidity, ml]
+    note: RC-O Memo 2, reported by banks with USD 1 billion or more in assets only.
+    verified: false
+  deposits_over_250k_amount:
+    candidates: [RCONF051]
+    modules: [liquidity, ml]
+    note: Input of the uninsured deposits proxy for smaller banks.
+    verified: false
+  deposits_over_250k_count:
+    candidates: [RCONF052]
+    modules: [liquidity, ml]
+    note: Number of accounts, not thousands of USD.
+    verified: false
+  brokered_deposits:
+    candidates: [RCON2365]
+    modules: [liquidity, ml]
+    verified: false
+  total_equity:
+    candidates: [RCFD3210, RCON3210]
+    modules: [alm]
+    verified: false
+  cet1_capital:
+    candidates: [RCFAP859, RCOAP859]
+    modules: [alm, ml]
+    note: Basel III item; earlier quarters need tier 1 capital instead.
+    verified: false
+  htm_amortized_cost:
+    candidates: [RCFD1754, RCON1754]
+    modules: [alm]
+    verified: false
+  htm_fair_value:
+    candidates: [RCFD1771, RCON1771]
+    modules: [alm]
+    verified: false
+  afs_amortized_cost:
+    candidates: [RCFD1772, RCON1772]
+    modules: [alm]
+    verified: false
+  afs_fair_value:
+    candidates: [RCFD1773, RCON1773]
+    modules: [alm]
+    verified: false
+  cash_noninterest_bearing:
+    candidates: [RCFD0081, RCON0081]
+    modules: [liquidity]
+    verified: false
+  cash_interest_bearing:
+    candidates: [RCFD0071, RCON0071]
+    modules: [liquidity]
+    verified: false
+  loans_and_leases:
+    candidates: [RCFD2122, RCON2122]
+    modules: [ml]
+    verified: false
+  cre_nonfarm_nonresidential:
+    candidates: [RCONF160, RCONF161]
+    combine: sum
+    modules: [ml]
+    verified: false
