@@ -1,0 +1,16 @@
+name: bank_fragility
+version: "0.1.0"
+profile: bank_fragility
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  bank_fragility:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

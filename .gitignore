@@ -18,3 +18,8 @@ data/*
 !data/raw/
 data/raw/*
 !data/raw/.gitkeep
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/.user.yml

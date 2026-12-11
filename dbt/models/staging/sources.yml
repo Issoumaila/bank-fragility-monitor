@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: panel
+    description: Bank x quarter panel built by `python -m bfm.panel.build` from FFIEC Call Reports.
+    meta:
+      external_location: "data/panel/bank_quarter.parquet"
+    tables:
+      - name: bank_quarter
+        description: One row per filing bank and quarter; amounts in thousands of USD.

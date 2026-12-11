@@ -12,23 +12,21 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["pandas>=2.1", "pyarrow>=15", "duckdb>=1.0", "pyyaml>=6"]
 
-# 3. Les outils de développement :  utiles pour moi, pas pour qu'elqu'un qui utilise le projet.
+# 3. Les outils de développement : utiles pour moi, pas pour quelqu'un qui utilise le projet.
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "dbt-core>=1.10", "dbt-duckdb>=1.10"]
 
 # 4. Où se trouve mon code : dans le dossier src.
 [tool.setuptools.packages.find]
 where = ["src"]
 
-# 5. Réglages de pytest (où sont les tests) et de ruff (longueur maximale d'une ligne).
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-
-
-# 6. Fichiers non-Python à inclure dans le paquet (le catalogue YAML).
+# 5. Fichiers non-Python à inclure dans le paquet (le catalogue YAML).
 [tool.setuptools.package-data]
 bfm = ["**/*.yaml"]
 
+# 6. Réglages de pytest (où sont les tests) et de ruff (longueur maximale d'une ligne).
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

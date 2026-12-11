@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_bank_quarter
+    description: Typed view of the bank x quarter panel (thousands of USD).
+    columns:
+      - name: bank_quarter_key
+        description: idrssd and report date; must identify one row.
+        data_tests:
+          - unique
+          - not_null
+      - name: idrssd
+        data_tests:
+          - not_null
+      - name: report_date
+        data_tests:
+          - not_null
+      - name: total_assets
+        description: RCFD2170, else RCON2170.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

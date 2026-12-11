@@ -84,3 +84,23 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
 - **Definition change:** RC-O deposit-size items (F049-F052) used a USD 100,000 threshold for
   non-retirement accounts until about 2009-2010, then USD 250,000. Good coverage does not mean
   a stable definition: the uninsured-deposit proxy must use the threshold in force each quarter.
+
+
+## 5. dbt tests: data errors vs risk signals
+
+dbt (DuckDB adapter) builds `stg_bank_quarter` (view) and `fact_bank_quarter` (table) from the
+panel, with 10 data tests run by `dbt build --project-dir dbt --profiles-dir dbt`.
+
+- **Errors block, warnings report.** Structural tests (unique / not null key) and impossible
+  accounting cases fail the build; suspicious but possible cases only warn.
+- **Deposits above total assets (131 bank-quarters, 65 banks):** every case has negative total
+  equity, so these are book-insolvent banks, not data errors. 2009-2011: credit losses.
+  2022-2025: unrealized AFS losses larger than equity while CET1 stayed positive (e.g. IDRSSD
+  373601 at 2022-09-30: AFS loss -274 M USD, equity -32 M, CET1 +203 M), the SVB mechanism.
+  The test now only flags deposits above assets with non-negative equity (blocking, 0 rows),
+  and the signal is kept as `is_book_insolvent` in `fact_bank_quarter`.
+- **Uninsured above domestic deposits (32 rows, warn, 5% tolerance):** a few institutions with
+  almost no domestic deposits (Banco Popular N.A. 2002-2005, Mizuho Corporate Bank (USA) 2008,
+  Wells Fargo Bank Ltd. 2016-2019), amounts below USD 1 billion. Likely deposits held outside
+  domestic offices; not verified. `uninsured_share` must be read with care for such entities.
+- **No total-assets gap:** every filing bank reports total assets over 2001-2026.

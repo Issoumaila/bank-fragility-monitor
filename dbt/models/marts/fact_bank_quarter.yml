@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: fact_bank_quarter
+    description: >
+      One row per filing bank and quarter, with unrealized gains or losses on securities
+      and the uninsured deposit share. Amounts in thousands of USD.
+    columns:
+      - name: bank_quarter_key
+        data_tests:
+          - unique
+          - not_null
+      - name: htm_unrealized_gain
+        description: HTM fair value minus amortized cost; negative = unrealized loss.
+      - name: uninsured_share
+        description: >
+          Estimated uninsured deposits / domestic deposits. Only banks with USD 1 billion
+          or more in assets report the estimate.
+      - name: is_book_insolvent
+        description: >
+          Total equity below zero. Seen in 2009-2011 (credit losses) and 2022-2025
+          (unrealized AFS losses, with CET1 still positive).
