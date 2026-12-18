@@ -213,3 +213,22 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   the model to an incomplete benchmark. Known biases left as they are: securities priced at
   par on the current curve (understates losses on low-coupon holdings), constant CPR (no
   extension risk), mid-bucket maturities (callable municipal bonds are shorter than stated).
+
+
+## 12. Interest-rate risk: losses against capital (step 9)
+
+- **Measure:** loss on securities under each shock divided by tier 1 capital, the only
+  regulatory capital measure populated at every quarter 2001-2026. A missing or non-positive
+  tier 1 gives an unknown ratio, not an infinite or negative one; the join validates one
+  balance-sheet row per bank-quarter.
+- **What it means:** an economic, mark-to-market loss compared with regulatory capital that does
+  not include it. HTM losses never reach capital, and most banks excluded AFS losses from
+  regulatory capital (AOCI opt-out). The loss becomes real only if the securities are sold, for
+  instance to meet withdrawals: this is where the liquidity and rate modules meet.
+- **Findings at 2021-12-31 (4,887 banks):** median loss of 11.5% / 22.0% / 31.4% of tier 1 for
+  +100 / +200 / +300 bp. At +300 bp, 1,530 banks lose more than half of tier 1 and 314 (6.4%,
+  USD 1.2 trillion of assets) lose all of it. SVB: 0.52 / 0.995 / 1.43 times tier 1, at the
+  98th percentile for every shock.
+- **SVB on both modules:** 99.6th percentile of uninsured deposit share among banks reporting
+  RCON5597 (2022-12-31, section 8) and 98th percentile of rate loss against capital
+  (2021-12-31). Neither measure alone singles it out; together they do.
