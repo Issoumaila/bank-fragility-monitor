@@ -232,3 +232,21 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
 - **SVB on both modules:** 99.6th percentile of uninsured deposit share among banks reporting
   RCON5597 (2022-12-31, section 8) and 98th percentile of rate loss against capital
   (2021-12-31). Neither measure alone singles it out; together they do.
+
+
+## 13. Market risk: DV01, duration and historical VaR (step 10)
+
+- **DV01 and effective duration:** revaluation at -1 and +1 bp (parallel, zero rates), half the
+  difference. System at 2021-12-31: USD 3.79 billion per bp, duration 6.08 (5.8 on average over
+  +100 bp in section 11: convexity). At 2026-09-30: USD 2.64 billion per bp, duration 4.60.
+- **Historical VaR / ES:** every past quarterly change of the zero curve (60 maturities,
+  absolute changes) applied to the curve and portfolios of the valuation date, full
+  revaluation of each bucket. Only changes ending on or before that date: no look-ahead.
+  Quarterly horizon, static portfolio. VaR 99% = smallest loss with at most 1% of scenarios
+  above it; ES 97.5% = mean loss in the worst 2.5%.
+- **Findings:** at 2021-12-31 (83 scenarios), system VaR 99% USD 292 billion (4.7%), ES 97.5%
+  284 billion, worst quarter 2004-Q2; SVB VaR USD 6.3 billion. At 2026-09-30 (102 scenarios),
+  VaR 232 billion (4.0%), worst quarter 2022-Q1.
+- **Limit:** with 83-102 scenarios, VaR 99% is the single worst observation and ES 97.5% the
+  mean of the three worst, hence ES below VaR here. A history that never saw a 2022 cannot
+  price one: parametric and Monte Carlo VaR (next) and stress scenarios (section 11) complement it.
