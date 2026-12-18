@@ -136,3 +136,25 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   norm (537 of 923 reporting banks), so no single ratio flags fragility: SVB stood out on
   funding concentration, not on liquidity. The 73 banks failing `svb_day1` are mostly
   loan-heavy (cash plus securities below 15% of assets).
+
+
+## 9. Treasury curve (step 8)
+
+- **Source:** daily Constant Maturity Treasury (CMT) par yields from FRED (DGS1MO to DGS30,
+  11 maturities), in percent. The file is downloaded by hand in a browser: FRED resets
+  connections from scripts (PowerShell, curl). Automated runs (step 11) will use the FRED API.
+- **One curve per Call Report date:** the last curve on or before the report date, with at least
+  8 maturities, no more than 7 days earlier, or the build fails. 30 of 103 dates use an earlier
+  curve (weekends; Good Fridays such as 2002-03-29, when every value is empty). 1,131 points:
+  the 1-month yield starts in 2001-Q3, so the first two curves have 10 maturities.
+- **Nelson-Siegel-Svensson fit:** profile least squares (grid over tau1 and tau2, ordinary least
+  squares for the betas), with tau2 >= 1.5 x tau1. No optimizer, no local minimum, deterministic.
+  Fit error: median 2.3 bp, maximum 7.1 bp (2008-09-30, then 2001-2002: fast cuts at the short
+  end). Simplification: NSS is fitted to par yields, not to bootstrapped zero-coupon yields.
+- **The 20-year point:** since its reissuance in May 2020 the 20-year yield trades above the
+  smooth curve (median +16 bp, above both its neighbours at 17 of 26 quarter-ends). Kept in
+  the fit, it pulled the 10-year error to +12 bp at 2022-09-30. It is left out from 2020-06-30
+  and its gap is kept in `gap_20y_bp`. Excluding it at all dates was tried first and rejected:
+  the fitted curve then sagged between 10 and 30 years (2.94% at 20 years against 4.75%
+  observed at 2002-09-30, a 181 bp gap), an error invisible in the fit statistics because it
+  lies between fitted points.
