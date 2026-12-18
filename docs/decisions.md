@@ -185,3 +185,31 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   quarter 2001-2026, with no gap at the Basel III code change. CET1 is reported by about
   0.4% of banks in 2014 (early adopters) and by all banks from 2015-Q1: its first quarter
   (2014-Q1) said nothing about its coverage. Comparisons across banks before 2015 use tier 1.
+
+
+## 11. Interest-rate risk: model and 2022 backtest (step 9)
+
+- **Revaluation:** each RC-B bucket is valued as one representative security
+  (`src/bfm/alm/assumptions.yaml`): bullet bonds priced at par on the current curve at the
+  bucket's mid maturity (20 years for "over 15"); residential pass-throughs as level-pay pools
+  with a constant 6% CPR (25 years remaining for "over 15"); CMOs as bullets at 2 and 6 years.
+  Parallel shocks shift continuously compounded zero rates. A bank with no bucket reported
+  gets an unknown loss, not zero (`min_count=1`).
+- **Shocks:** portfolio value change at 2021-12-31 of -5.8% / -11.0% / -15.7% for +100 / +200 /
+  +300 bp (USD -979 billion at +300 bp on USD 6.23 trillion): duration about 5.5, with
+  convexity. Late 2021 is the most exposed date: largest portfolio and highest sensitivity.
+- **Backtest on 2022:** end-2021 portfolios aged one year and revalued from the actual
+  2021-12-31 curve to the actual 2022-12-31 curve (securities within one year mature), compared
+  with the reported change in fair value minus amortized cost (AFS + HTM), on 4,738 banks
+  filing at both dates. Model USD -771 billion, reported -611 billion (ratio 1.26); rank
+  correlation across banks, per unit of securities, 0.62. SVB: model -17.5, reported -16.6.
+- **The gap is in the benchmark, not spread across banks:** the ratio is 1.12 / 1.02 / 1.10 for
+  banks under USD 1 / 1-10 / 10-100 billion of assets (1.08 together, 4,703 banks), and 1.33 for
+  the 35 banks above USD 100 billion, which hold 77% of securities. Reported unrealized losses
+  leave out losses realized on sales, losses frozen at transfers from AFS to HTM, and fair
+  value hedge adjustments, all concentrated in the largest banks. Hypotheses, not verified
+  bank by bank.
+- **Decision: no calibration.** Fitting the CPR or bucket maturities to a ratio of 1 would fit
+  the model to an incomplete benchmark. Known biases left as they are: securities priced at
+  par on the current curve (understates losses on low-coupon holdings), constant CPR (no
+  extension risk), mid-bucket maturities (callable municipal bonds are shorter than stated).
