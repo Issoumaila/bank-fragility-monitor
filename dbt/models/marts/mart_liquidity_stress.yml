@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: mart_liquidity_stress
+    description: >
+      Each bank-quarter with an uninsured deposit figure, under each withdrawal scenario.
+      A mechanical one-shot test: no time horizon, no new funding (FHLB, discount window),
+      no loan sales. survives = false means liquid assets fall short of the outflow.
+    columns:
+      - name: stress_key
+        data_tests:
+          - unique
+          - not_null
+      - name: scenario
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('withdrawal_scenarios')
+                field: scenario
+      - name: survives
+        description: Available liquidity (cash plus securities after haircut) covers the outflow.
+        data_tests:
+          - not_null

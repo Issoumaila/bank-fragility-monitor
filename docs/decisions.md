@@ -108,3 +108,31 @@ panel, with 10 data tests run by `dbt build --project-dir dbt --profiles-dir dbt
   Wells Fargo Bank Ltd. 2016-2019), amounts below USD 1 billion. Likely deposits held outside
   domestic offices; not verified. `uninsured_share` must be read with care for such entities.
 - **No total-assets gap:** every filing bank reports total assets over 2001-2026.
+
+## 8. Liquidity stress (step 7)
+
+Two marts built on `fact_bank_quarter`: `mart_liquidity` (indicators per bank-quarter) and
+`mart_liquidity_stress` (each bank-quarter under each withdrawal scenario). The full build now
+runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
+
+- **Uninsured deposits.** RCON5597 when reported (banks with USD 1 billion or more in
+  assets), otherwise the proxy F051 - threshold x F052, with the threshold in force that
+  quarter (see 6). The source is kept in `uninsured_source`; reported and proxy figures
+  are never compared with each other (different banks, different measures).
+- **Unknown is not zero.** The proxy is NULL when F051 or F052 is missing: DuckDB's
+  GREATEST ignores NULLs and would have returned 0, i.e. a perfectly covered bank.
+  Missing cash and securities are set to 0 (not reported means none held); checked at
+  2022-12-31 on the banks with zero securities failing `svb_day1`: all report 0
+  explicitly, none is missing.
+- **Available liquidity** = cash + all securities at fair value, HTM included: to meet
+  withdrawals, securities must be sold at market. This overstates true HQLA (pledged
+  securities counted) and understates funding capacity (loans pledgeable to the FHLBs or
+  the discount window are ignored), so loan-heavy banks look weaker than they are.
+- **Scenarios are data** (`seeds/withdrawal_scenarios.csv`): illustrative assumptions, not
+  regulatory run-off rates. One-shot test: no time horizon, no new funding, no loan sales.
+- **Findings at 2022-12-31.** SVB (IDRSSD 802866): 93.9% of domestic deposits uninsured
+  (99.6th percentile of 923 reporting banks), coverage 0.76 (59th percentile). It survives
+  the `severe` scenario and fails `full_run` (USD 48 billion short). Coverage below 1 is the
+  norm (537 of 923 reporting banks), so no single ratio flags fragility: SVB stood out on
+  funding concentration, not on liquidity. The 73 banks failing `svb_day1` are mostly
+  loan-heavy (cash plus securities below 15% of assets).

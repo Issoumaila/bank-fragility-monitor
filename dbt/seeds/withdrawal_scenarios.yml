@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: withdrawal_scenarios
+    description: >
+      Hypothetical deposit withdrawal scenarios (shares between 0 and 1). Assumptions for
+      illustration, not calibrated regulatory run-off rates.
+    config:
+      column_types:
+        scenario: varchar
+        uninsured_runoff: double
+        insured_runoff: double
+        securities_haircut: double
+        description: varchar
+    columns:
+      - name: scenario
+        data_tests:
+          - unique
+          - not_null

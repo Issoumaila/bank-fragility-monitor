@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: mart_liquidity
+    description: >
+      Liquidity indicators per bank and quarter, in thousands of USD. Proxies, not the
+      regulatory LCR: Call Reports give no cash-flow horizon, no haircuts and no
+      encumbrance of securities.
+    columns:
+      - name: bank_quarter_key
+        data_tests:
+          - unique
+          - not_null
+      - name: uninsured_deposits
+        description: >
+          RCON5597 when reported (banks with USD 1 billion or more in assets), otherwise
+          F051 - threshold x F052 (threshold 100 thousand USD up to 2009-Q2, 250 after).
+      - name: uninsured_source
+        description: reported (RCON5597) or proxy (F051/F052).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["reported", "proxy"]
+      - name: hqla_proxy
+        description: >
+          Cash plus all securities at fair value: what the bank could raise by selling
+          today. Overstates true HQLA (no haircuts, pledged securities counted).
+        data_tests:
+          - not_null
+      - name: liquidity_coverage_proxy
+        description: >
+          hqla_proxy / uninsured deposits. Below 1, a full run of uninsured depositors
+          cannot be met from liquid assets alone.

@@ -1,0 +1,5 @@
+scenario,uninsured_runoff,insured_runoff,securities_haircut,description
+moderate,0.10,0.00,0.00,Tenth of uninsured deposits withdrawn; securities sold at fair value
+svb_day1,0.25,0.00,0.00,About the share SVB lost on 9 March 2023
+severe,0.50,0.05,0.05,Half of uninsured and 5% of insured deposits; 5% fire-sale discount
+full_run,1.00,0.10,0.10,All uninsured and 10% of insured deposits; 10% fire-sale discount
