@@ -150,7 +150,7 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
 - **Nelson-Siegel-Svensson fit:** profile least squares (grid over tau1 and tau2, ordinary least
   squares for the betas), with tau2 >= 1.5 x tau1. No optimizer, no local minimum, deterministic.
   Fit error: median 2.3 bp, maximum 7.1 bp (2008-09-30, then 2001-2002: fast cuts at the short
-  end). Simplification: NSS is fitted to par yields, not to bootstrapped zero-coupon yields.
+  end). NSS is fitted to par yields; zero-coupon yields are then bootstrapped (below).
 - **The 20-year point:** since its reissuance in May 2020 the 20-year yield trades above the
   smooth curve (median +16 bp, above both its neighbours at 17 of 26 quarter-ends). Kept in
   the fit, it pulled the 10-year error to +12 bp at 2022-09-30. It is left out from 2020-06-30
@@ -158,3 +158,9 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   the fitted curve then sagged between 10 and 30 years (2.94% at 20 years against 4.75%
   observed at 2002-09-30, a 181 bp gap), an error invisible in the fit statistics because it
   lies between fitted points.
+- **Zero-coupon curve:** bootstrapped every 6 months from 0.5 to 30 years on the NSS par curve
+  (each semiannual par bond priced at 1), discount factors log-linear in between (flat
+  forward), no extrapolation beyond 30 years. Using par yields as zero yields was measured
+  and rejected: zero minus par yield has a median of 1.0 / 5.0 / 15.8 bp at 5 / 10 / 30 years,
+  up to 8 / 19 / 57 bp on steep curves, and turns slightly negative on inverted curves (down
+  to -11 bp at 30 years). A test reprices all 60 par bonds at 1 (to 1e-12).
