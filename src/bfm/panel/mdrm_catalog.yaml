@@ -2,7 +2,7 @@
 # candidates: codes in priority order. RCFD/RCFA = consolidated (FFIEC 031 filers);
 #   RCON/RCOA = domestic offices (041/051 filers). "first" takes the first non-null candidate.
 # combine: "first" (default) or "sum" (items to add up).
-# verified: true only once the coverage audit shows the item is populated (audit of 2026-12-06,
+# verified: true only once the coverage audit shows the item is populated (audits of 2026-12-06 and 2026-12-18,.
 #   2001-Q1 to 2026-Q3).
 
 variables:
@@ -44,7 +44,8 @@ variables:
   cet1_capital:
     candidates: [RCFAP859, RCOAP859]
     modules: [alm, ml]
-    note: Reported from 2014-Q1 (coverage audit); earlier quarters need tier 1 capital instead.
+    note: Reported by about 0.4% of banks in 2014 (early Basel III adopters), by all banks from
+      2015-Q1. Before 2015, use tier1_capital, populated at every quarter.
     verified: true
   htm_amortized_cost:
     candidates: [RCFD1754, RCON1754]
@@ -80,4 +81,75 @@ variables:
     combine: sum
     modules: [ml]
     note: Reported from 2007-Q1 (split into two codes that year).
+    verified: true
+  # RC-B Memo 2: maturity and repricing data for debt securities. HTM at amortized cost,
+  # AFS at fair value (carrying amounts). Fixed rate by remaining contractual maturity,
+  # floating rate by next repricing date.
+  # 2.a: Treasury, agency, municipal, other non-mortgage debt, and pass-throughs other than
+  # those backed by closed-end first-lien 1-4 family residential mortgages.
+  sec_other_le_3m:
+    candidates: [RCFDA549, RCONA549]
+    modules: [alm]
+    verified: true
+  sec_other_3m_1y:
+    candidates: [RCFDA550, RCONA550]
+    modules: [alm]
+    verified: true
+  sec_other_1y_3y:
+    candidates: [RCFDA551, RCONA551]
+    modules: [alm]
+    verified: true
+  sec_other_3y_5y:
+    candidates: [RCFDA552, RCONA552]
+    modules: [alm]
+    verified: true
+  sec_other_5y_15y:
+    candidates: [RCFDA553, RCONA553]
+    modules: [alm]
+    verified: true
+  sec_other_over_15y:
+    candidates: [RCFDA554, RCONA554]
+    modules: [alm]
+    verified: true
+  # 2.b: pass-throughs backed by closed-end first-lien 1-4 family residential mortgages,
+  # by contractual maturity: a 30-year mortgage pool sits in "over 15 years" although it
+  # amortizes and prepays.
+  sec_rmbs_pt_le_3m:
+    candidates: [RCFDA555, RCONA555]
+    modules: [alm]
+    verified: true
+  sec_rmbs_pt_3m_1y:
+    candidates: [RCFDA556, RCONA556]
+    modules: [alm]
+    verified: true
+  sec_rmbs_pt_1y_3y:
+    candidates: [RCFDA557, RCONA557]
+    modules: [alm]
+    verified: true
+  sec_rmbs_pt_3y_5y:
+    candidates: [RCFDA558, RCONA558]
+    modules: [alm]
+    verified: true
+  sec_rmbs_pt_5y_15y:
+    candidates: [RCFDA559, RCONA559]
+    modules: [alm]
+    verified: true
+  sec_rmbs_pt_over_15y:
+    candidates: [RCFDA560, RCONA560]
+    modules: [alm]
+    verified: true
+  # 2.c: other MBS (CMOs, REMICs, stripped MBS), by expected weighted average life.
+  sec_cmo_wal_le_3y:
+    candidates: [RCFDA561, RCONA561]
+    modules: [alm]
+    verified: true
+  sec_cmo_wal_over_3y:
+    candidates: [RCFDA562, RCONA562]
+    modules: [alm]
+    verified: true
+  tier1_capital:
+    candidates: [RCFA8274, RCOA8274, RCFD8274, RCON8274]
+    modules: [alm, ml]
+    note: Populated at every quarter 2001-2026, with no gap at the 2014-2015 code change
+      (RCFD/RCON before Basel III, RCFA/RCOA after).
     verified: true

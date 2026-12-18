@@ -77,8 +77,8 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
 - **Reconciliation:** the panel has 675,265 bank-quarters, exactly the sum of filers in the
   load manifest.
 - **Verdicts:** all 16 catalog variables verified. Uninsured deposits (RCON5597): about 22% of
-  banks, those with USD 1 billion or more in assets. CET1 from 2014-Q1 only; CRE nonfarm
-  nonresidential from 2007-Q1.
+  banks, those with USD 1 billion or more in assets. CET1 from 2015-Q1 for almost all banks
+  (see 10); CRE nonfarm nonresidential from 2007-Q1.
 - **RCFD before RCON:** at 2026-Q3, 81 banks report loans both ways (consolidated and domestic
   offices), 54-55 report HTM / AFS totals both ways. Taking RCON first would understate the
   largest banks silently. One bank (IDRSSD 6057323) fills both total-assets codes, with equal
@@ -137,7 +137,6 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   funding concentration, not on liquidity. The 73 banks failing `svb_day1` are mostly
   loan-heavy (cash plus securities below 15% of assets).
 
-
 ## 9. Treasury curve (step 8)
 
 - **Source:** daily Constant Maturity Treasury (CMT) par yields from FRED (DGS1MO to DGS30,
@@ -164,3 +163,25 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   and rejected: zero minus par yield has a median of 1.0 / 5.0 / 15.8 bp at 5 / 10 / 30 years,
   up to 8 / 19 / 57 bp on steep curves, and turns slightly negative on inverted curves (down
   to -11 bp at 30 years). A test reprices all 60 par bonds at 1 (to 1e-12).
+
+## 10. Interest-rate risk: data (step 9)
+
+- **Maturity buckets:** RC-B Memorandum item 2, 14 items added to the catalog. 2.a (A549-A554):
+  Treasury, agency, municipal and other non-mortgage debt; 2.b (A555-A560): pass-throughs
+  backed by first-lien 1-4 family residential mortgages; 2.c (A561-A562): other MBS (CMOs,
+  REMICs) by expected weighted average life. Fixed-rate securities are bucketed by remaining
+  contractual maturity, floating-rate ones by next repricing date. HTM is reported at
+  amortized cost and AFS at fair value: the buckets are carrying amounts. A248 (debt
+  securities with one year or less) is a subtotal and is not loaded.
+- **Coverage:** every bucket is populated from 2001-Q1, 100% of banks over the last 8
+  quarters, FFIEC 051 filers included. No bank fills both the RCFD and RCON code of a bucket.
+- **Reconciliation:** the sum of the 14 buckets equals HTM amortized cost plus AFS fair value
+  to within 0.1% from 2018 (ratio 0.999-1.000), and 97.9-99.7% before. The pre-2018 gap is
+  equity securities, counted in AFS but not in the buckets, until ASU 2016-01 moved them out
+  of RC-B. System total: USD 6.23 trillion at 2021-12-31, 5.87 trillion at 2022-12-31.
+- **Known limitation:** a 30-year mortgage pool sits in "over 15 years" by contractual
+  maturity although it amortizes and prepays; it cannot be valued as a 20-year bond.
+- **Capital:** tier 1 capital (RCFD/RCON 8274, then RCFA/RCOA 8274) is populated at every
+  quarter 2001-2026, with no gap at the Basel III code change. CET1 is reported by about
+  0.4% of banks in 2014 (early adopters) and by all banks from 2015-Q1: its first quarter
+  (2014-Q1) said nothing about its coverage. Comparisons across banks before 2015 use tier 1.
