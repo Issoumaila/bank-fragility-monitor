@@ -1,0 +1,24 @@
+# Assumptions for revaluing RC-B Memo 2 buckets under rate shocks. Illustrative, not
+# calibrated yet: the 2022 backtest (step 9c) checks them against reported losses.
+# kind: bullet = semiannual-coupon bond priced at par on the current curve;
+#       mortgage = level-pay pool, monthly cash flows, constant prepayment rate (CPR).
+# maturity: representative remaining maturity of the bucket, in years.
+shocks_bp: [100, 200, 300]
+mortgage:
+  cpr: 0.06  # annual prepayment rate; low, as when rates rise and refinancing stops
+  rate_spread: 0.015  # pool rate = 10-year par yield + spread
+buckets:
+  sec_other_le_3m: {kind: bullet, maturity: 0.125}
+  sec_other_3m_1y: {kind: bullet, maturity: 0.625}
+  sec_other_1y_3y: {kind: bullet, maturity: 2.0}
+  sec_other_3y_5y: {kind: bullet, maturity: 4.0}
+  sec_other_5y_15y: {kind: bullet, maturity: 10.0}
+  sec_other_over_15y: {kind: bullet, maturity: 20.0}
+  sec_rmbs_pt_le_3m: {kind: mortgage, maturity: 0.125}
+  sec_rmbs_pt_3m_1y: {kind: mortgage, maturity: 0.625}
+  sec_rmbs_pt_1y_3y: {kind: mortgage, maturity: 2.0}
+  sec_rmbs_pt_3y_5y: {kind: mortgage, maturity: 4.0}
+  sec_rmbs_pt_5y_15y: {kind: mortgage, maturity: 10.0}
+  sec_rmbs_pt_over_15y: {kind: mortgage, maturity: 25.0}
+  sec_cmo_wal_le_3y: {kind: bullet, maturity: 2.0}
+  sec_cmo_wal_over_3y: {kind: bullet, maturity: 6.0}
