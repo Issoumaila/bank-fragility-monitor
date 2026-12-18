@@ -25,17 +25,14 @@ variables:
     candidates: [RCONF051]
     modules: [liquidity, ml]
     note: >-
-      Input of the uninsured deposits proxy for smaller banks. Threshold was USD 100,000
-      (non-retirement accounts) until about 2009-2010, then USD 250,000. Exact switch
-      quarter to confirm before using the proxy on early years.
-    verified: false
+      Amount in accounts above the insurance threshold. Threshold USD 100,000 up to
+      2009-Q2, USD 250,000 from 2009-Q3 (number of accounts falls 71% that quarter).
+    verified: true
   deposits_over_250k_count:
     candidates: [RCONF052]
     modules: [liquidity, ml]
-    note: >-
-      Number of accounts, not thousands of USD. Same threshold change as
-      deposits_over_250k_amount.
-    verified: false
+    note: Number of accounts, not thousands of USD. Same threshold change at 2009-Q3.
+    verified: true
   brokered_deposits:
     candidates: [RCON2365]
     modules: [liquidity, ml]

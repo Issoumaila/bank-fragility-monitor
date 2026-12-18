@@ -17,7 +17,6 @@
 - **Alternative rejected:** committing the files, or Git LFS. Both bloat the repository and
   add nothing, since the source is public. Later, the raw zone moves to S3.
 
-
 ## Data notes (Call Reports)
 
 Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file per schedule).
@@ -41,9 +40,10 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
 6. **Total assets and uninsured deposits:** total assets = `RCFD2170` / `RCON2170`.
    Estimated uninsured deposits = `RCON5597` (Schedule RC-O), reported only by banks with
    USD 1 billion or more in assets: 923 of 4,756 banks at 2022-12-31. For the others,
-   `uninsured_deposits_proxy = RCONF051 - 250 * RCONF052` (amount minus the insured
-   USD 250,000 per account above the limit); it overstates uninsured deposits, since some
-   accounts are insured beyond USD 250,000 (joint and retirement accounts).
+   `uninsured_deposits_proxy = RCONF051 - threshold * RCONF052`, with a threshold of 100
+   (thousand USD) up to 2009-Q2 and 250 from 2009-Q3 (see section 6). It overstates uninsured
+   deposits, since some accounts are insured beyond the threshold (joint and retirement
+   accounts).
 7. **SVB in Q1 2023:** SVB (IDRSSD 802866) is in the 2022-12-31 panel of reporters, with its
    report filed on 2023-02-16, but absent at 2023-03-31: it failed on 2023-03-10 and never
    filed. A failed bank disappears from the data, so failures must come from the FDIC
@@ -51,11 +51,14 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
    that its Q4 2022 figures were public before the failure.
 
 ## 3. Duplicates fail loudly
+- **Decision:** a schedule file with the same IDRSSD twice stops the load with an error.
+- **Why:** a duplicate means I don't know which value is right. Silently keeping the first
+  row would bury a data-quality issue in every downstream metric, so the loader fails loudly;
+  once I know the cause, the resolution becomes an explicit, documented rule. Same principle
+  as in audit: anomalies are escalated, not quietly fixed.
+- **Alternative rejected:** `drop_duplicates()`, which hides the problem instead of solving it.
 
-1. **Duplication:**A duplicate means I don't know which value is right. Silently keeping the first row would bury a data-quality issue in every downstream metric, so the loader fails loudly; once I know the cause, the resolution becomes an explicit, documented rule. Same principle as in audit: anomalies are escalated, not quietly fixed.
-
-## 4. Excluded Schedule
-
+## 4. Excluded schedules
 - **Excluded schedules:** NARR, RIE and RCG contain free-text fields; tabs typed inside the
   text break the tab-delimited format. A full scan of 103 quarters (2001-2026) found 4
   unreadable files: RIE (2004-06-30, 2010-06-30, 2013-12-31) and RCG (2006-12-31). No module
@@ -63,30 +66,31 @@ Observed on the bulk files of 2022-12-31 and 2023-03-31 (tab-delimited, one file
   are dropped for 4 bad files; if a module ever needs them, unreadable rows must be repaired
   one by one instead. Any other unreadable file still fails, with its name in the error.
 
-## 5. Document filer count and 2012 thrift break
+## 5. Filer count and the 2012 thrift break
 - **Number of filers:** 8,857 banks (2001-Q1) to 4,267 (2026-Q3), about -52%.
 - **Break in 2012-Q1:** +588 filers (6,789 to 7,377), most likely savings associations moving
   from the Thrift Financial Report to the Call Report after the OTS was abolished (to confirm
   in the FFIEC instructions). Filer counts are not comparable across this break, and these
   institutions have no Call Report history before 2012.
 
-## 4. Coverage audit (2001-Q1 to 2026-Q3)
-
+## 6. Coverage audit (2001-Q1 to 2026-Q3)
 - **Reconciliation:** the panel has 675,265 bank-quarters, exactly the sum of filers in the
   load manifest.
-- **Verdicts:** 14 of 16 variables reported by at least 95% of banks (GO). Uninsured deposits
-  (RCON5597): about 22% of banks, those with USD 1 billion or more in assets (CHECK). CET1
-  from 2014-Q1 only; CRE nonfarm nonresidential from 2007-Q1.
+- **Verdicts:** all 16 catalog variables verified. Uninsured deposits (RCON5597): about 22% of
+  banks, those with USD 1 billion or more in assets. CET1 from 2014-Q1 only; CRE nonfarm
+  nonresidential from 2007-Q1.
 - **RCFD before RCON:** at 2026-Q3, 81 banks report loans both ways (consolidated and domestic
   offices), 54-55 report HTM / AFS totals both ways. Taking RCON first would understate the
   largest banks silently. One bank (IDRSSD 6057323) fills both total-assets codes, with equal
   values.
 - **Definition change:** RC-O deposit-size items (F049-F052) used a USD 100,000 threshold for
-  non-retirement accounts until about 2009-2010, then USD 250,000. Good coverage does not mean
-  a stable definition: the uninsured-deposit proxy must use the threshold in force each quarter.
+  non-retirement accounts, then USD 250,000. The data dates the switch at 2009-Q3: the number
+  of accounts above the threshold falls from 9.05 million (2009-06-30) to 2.62 million
+  (2009-09-30), -71% in one quarter, while the amount falls only about 25%. Consistent with
+  the FDIC instructions (USD 100,000 in March 2009, USD 250,000 in December 2010). Good
+  coverage does not mean a stable definition.
 
-
-## 5. dbt tests: data errors vs risk signals
+## 7. dbt tests: data errors vs risk signals
 
 dbt (DuckDB adapter) builds `stg_bank_quarter` (view) and `fact_bank_quarter` (table) from the
 panel, with 10 data tests run by `dbt build --project-dir dbt --profiles-dir dbt`.
