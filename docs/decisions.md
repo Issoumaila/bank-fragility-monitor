@@ -268,3 +268,23 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
   2020-Q1) are about twice the largest losses (292 in 2004-Q2). The normal law gives rises the
   size of past cuts. 2.326 x the historical standard deviation is 420 billion, close to the
   parametric figure. Neither method is conservative by construction.
+
+
+## 15. Market risk: Monte Carlo VaR and the decomposition of the three methods (step 10)
+
+- **Monte Carlo:** 10,000 normal draws of the three PCA factors (fixed seed 2026, reproducible),
+  each turned into a full curve and revalued bucket by bucket. Valuation is vectorized (the
+  interpolation weights do not depend on the scenario) and tested equal to the scenario-by-
+  scenario valuation to 1e-10. Banks are processed in blocks of 500 to limit memory.
+- **Same draws, three lines:** on the same 10,000 draws, the linear loss (factor sensitivities)
+  and the full revaluation are both computed, so each gap isolates one assumption.
+- **Findings at 2021-12-31 (VaR 99%):** parametric formula 410 billion, Monte Carlo linear 412
+  (+0.6%: sampling error), Monte Carlo full revaluation 389 (-5.6%: convexity), historical 292.
+  At 2026-09-30: 290, 291, 278 (-4.6%), against 232 historical. SVB: 8.3 billion (Monte Carlo)
+  against 8.7 (parametric) and 6.3 (historical) at 2021-12-31.
+- **Decomposition of the 118 billion gap between parametric and historical VaR at 2021-12-31:**
+  about 23 billion of convexity, 3 of sampling noise and 97 of distribution shape (asymmetric,
+  non-normal rate changes, section 14).
+- **Limit:** pools have a constant CPR, hence positive convexity; real MBS have negative
+  convexity when rates rise (extension), so the convexity gain is likely overstated for
+  MBS-heavy portfolios.
