@@ -288,3 +288,21 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
 - **Limit:** pools have a constant CPR, hence positive convexity; real MBS have negative
   convexity when rates rise (extension), so the convexity gain is likely overstated for
   MBS-heavy portfolios.
+
+
+## 16. Market risk: backtest of the three VaR methods (step 10)
+
+- **Design:** for each of 82 quarters from 2006-03-31 to 2026-06-30, system VaR 99% by the three
+  methods with history up to that date only, against the loss of the next quarter on the
+  portfolio held at the date (static, hypothetical P&L). Kupiec proportion-of-failures test,
+  chi-square with 1 degree of freedom (p-value through erfc, no scipy).
+- **Results:** historical 1 exceedance (expected 0.8; Kupiec p-value 0.85), in 2022-Q1: loss USD
+  324 billion against a VaR of 292 set at 2021-12-31. Parametric and Monte Carlo: none
+  (p-value 0.20). The parametric VaR that looked too high in section 14 is the one that held.
+- **2022 was persistent, not extreme:** next-quarter losses of 324, 232 and 290 billion from the
+  VaRs of 2021-Q4, 2022-Q1 and 2022-Q2 (the last at 96% of the historical VaR), about 850
+  billion in three quarters. A one-quarter VaR treats quarters as independent; a hiking cycle
+  is not. Multi-quarter stress scenarios (section 11) cover what the VaR cannot.
+- **Limit:** with 82 quarterly observations at 1%, the Kupiec test has almost no power: it
+  rejects neither 0 nor 1 exceedance and cannot rank the methods. It only rules out grossly
+  wrong models. Regulatory backtests use daily VaR over 250 days for that reason.
