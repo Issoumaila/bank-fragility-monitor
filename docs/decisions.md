@@ -250,3 +250,21 @@ runs 20 data tests (24 PASS, 1 WARN: the 32 rows of section 7).
 - **Limit:** with 83-102 scenarios, VaR 99% is the single worst observation and ES 97.5% the
   mean of the three worst, hence ES below VaR here. A history that never saw a 2022 cannot
   price one: parametric and Monte Carlo VaR (next) and stress scenarios (section 11) complement it.
+
+
+## 14. Market risk: yield-curve PCA and parametric VaR (step 10)
+
+- **PCA:** principal components of the quarterly changes of the zero curve (60 maturities), with
+  changes up to the valuation date only. At 2021-12-31: level 88.2%, slope 9.5%, curvature 1.4%
+  of the variance (99.1% together); same shapes at 2026-09-30. Signs are fixed so that loadings
+  sum to a positive number. Three factors replace a 60 x 60 covariance estimated on 83 points.
+- **Delta-normal VaR / ES:** each bucket's sensitivity to each factor by a +/-1 bp move along
+  the factor, full revaluation; factors independent and normal, mean zero. VaR 99% = 2.326
+  sigma, ES 97.5% = 2.338 sigma (the reason ES 97.5% replaced VaR 99% at a similar level).
+- **Findings at 2021-12-31:** system VaR 99% USD 410 billion (6.6%), against 292 billion (4.7%)
+  for historical VaR; SVB 8.7 against 6.3 billion. At 2026-09-30: 290 billion (5.1%).
+- **Why parametric is higher here:** quarterly rate changes over 2001-2021 are asymmetric. Losses
+  have a skewness of -0.78; the largest gains (rate cuts: USD 595 billion in 2008-Q4, 495 in
+  2020-Q1) are about twice the largest losses (292 in 2004-Q2). The normal law gives rises the
+  size of past cuts. 2.326 x the historical standard deviation is 420 billion, close to the
+  parametric figure. Neither method is conservative by construction.
